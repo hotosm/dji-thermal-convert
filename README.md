@@ -1,4 +1,4 @@
-# dji-thermal-convert
+# Convert DJI thermal photos for OpenDroneMap
 
 Want to make a heat map from a DJI flight? This tool uses DJI's Thermal SDK
 to turn the sensor data inside each thermal JPEG into a TIFF that OpenDroneMap
@@ -64,7 +64,9 @@ docker build --target release -t dji-thermal-convert .
 ```
 
 The test build converts sample photos from DJI. Release images are available
-as `ghcr.io/hotosm/dji-thermal-convert:<version>` for Linux x86_64.
+as `ghcr.io/hotosm/dji-thermal-convert:<version>` for Linux x86_64. On ARM,
+add `--platform linux/amd64` to `docker run` to emulate x86_64, which DJI's
+SDK requires on Linux.
 
 ## DJI Thermal SDK licence
 
