@@ -1,0 +1,125 @@
+#!/usr/bin/env bash
+# Convert DJI thermal photos to float32 °C TIFFs for OpenDroneMap.
+#
+# Copyright (c) 2026 Humanitarian OpenStreetMap Team. Licensed under AGPL-3.0.
+# Portions copyright (c) 2014-Present DJI. All rights reserved.
+set -euo pipefail
+
+XMP_CONFIG=${XMP_CONFIG:-/opt/dji-thermal-convert/xmp.config}
+NUMBER_RE='^-?[0-9]+([.][0-9]+)?$'
+POSITIVE_INT_RE='^[1-9][0-9]*$'
+
+usage() {
+    cat >&2 <<'EOF'
+Usage: dji-thermal-convert [options] INPUT_DIR OUTPUT_DIR
+
+Convert DJI thermal photos ending in _T or _R (.jpg or .jpeg) to float32 °C
+TIFFs and copy their metadata. Use one camera model per run.
+
+Leave a measurement option out to use the value stored in each photo.
+  --distance M     distance to target in metres (clamped to the camera's range)
+  --humidity PCT   relative humidity in %
+  --emissivity E   surface emissivity (range depends on the camera)
+  --ambient C      air temperature in °C
+  --reflection C   reflected temperature in °C
+  --jobs N         number of photos to convert at once (default: nproc)
+
+Failed photos are listed on stderr. If none convert, the command fails.
+EOF
+    exit 2
+}
+
+measure_args=()
+distance=""
+jobs=$(nproc)
+while [[ $# -gt 0 && $1 == --* ]]; do
+    [[ $# -ge 2 && $2 =~ $NUMBER_RE ]] || usage
+    case $1 in
+        --distance) distance=$2 ;;
+        --humidity | --emissivity | --ambient | --reflection) measure_args+=("$1" "$2") ;;
+        --jobs) [[ $2 =~ $POSITIVE_INT_RE ]] || usage; jobs=$2 ;;
+        *) usage ;;
+    esac
+    shift 2
+done
+[[ $# -eq 2 ]] || usage
+input_dir=$1
+output_dir=$2
+
+mapfile -d '' sources < <(find "$input_dir" -maxdepth 1 -type f -iregex '.*_[TR]\.jpe?g' -print0 | sort -z)
+if [[ ${#sources[@]} -eq 0 ]]; then
+    echo "No DJI thermal images (*_T.JPG or *_R.JPG) in $input_dir" >&2
+    exit 1
+fi
+mkdir -p "$output_dir"
+
+# Read the first photo to find the distance range the SDK accepts.
+if [[ -n $distance ]]; then
+    range=$(dji_irp -s "${sources[0]}" -a measure -o "$output_dir/probe.raw" -v 1 |
+        sed -nE 's/^distance: \[([0-9.]+),([0-9.]+)\]$/\1 \2/p') || true
+    rm -f "$output_dir/probe.raw"
+    if [[ -z $range ]]; then
+        echo "Could not read the camera's distance range from ${sources[0]}" >&2
+        exit 1
+    fi
+    read -r min_distance max_distance <<<"$range"
+    effective=$(awk -v d="$distance" -v lo="$min_distance" -v hi="$max_distance" \
+        'BEGIN { print (d < lo) ? lo : (d > hi) ? hi : d }')
+    echo "Distance: ${distance} m requested, ${effective} m used (camera range ${min_distance}-${max_distance} m)"
+    measure_args+=(--distance "$effective")
+fi
+echo "Converting ${#sources[@]} images with: ${measure_args[*]:-values stored in each image}"
+
+convert_one() {
+    local src=$1
+    local name raw tif log width height
+    name=$(basename "${src%.*}")
+    raw="$OUTPUT_DIR/$name.raw"
+    tif="$OUTPUT_DIR/$name.tif"
+    # Remove the old TIFF so a failed rerun cannot count it.
+    rm -f "$tif"
+
+    # Split the validated flags and values into separate arguments.
+    # shellcheck disable=SC2086
+    if ! log=$(dji_irp -s "$src" -a measure --measurefmt float32 $MEASURE_ARGS -o "$raw" 2>&1); then
+        echo "FAILED $src: $(grep -m1 ERROR <<<"$log")" >&2
+        rm -f "$raw"
+        return 1
+    fi
+    # The raw frame can be smaller than the JPEG preview.
+    width=$(sed -nE 's/^ *image +width : *([0-9]+)$/\1/p' <<<"$log")
+    height=$(sed -nE 's/^ *image +height : *([0-9]+)$/\1/p' <<<"$log")
+
+    if ! raw2tiff -L -d float -c none -w "$width" -l "$height" "$raw" "$tif"; then
+        echo "FAILED $src: could not write $tif" >&2
+        rm -f "$raw" "$tif"
+        return 1
+    fi
+    rm "$raw"
+}
+export -f convert_one
+export OUTPUT_DIR=$output_dir MEASURE_ARGS="${measure_args[*]}"
+
+# Let the other photos finish if one fails.
+printf '%s\0' "${sources[@]}" |
+    xargs -0 -P "$jobs" -I{} bash -c 'convert_one "$1"' _ {} || true
+
+# Start ExifTool once for the whole batch to save time.
+args_file="$output_dir/exiftool.args"
+: >"$args_file"
+converted=0
+for src in "${sources[@]}"; do
+    tif="$output_dir/$(basename "${src%.*}").tif"
+    [[ -f $tif ]] || continue
+    converted=$((converted + 1))
+    printf '%s\n' -tagsFromFile "$src" \
+        --ExifImageWidth --ExifImageHeight -XMP-Camera:BandName=LWIR \
+        "$tif" -execute >>"$args_file"
+done
+if [[ $converted -gt 0 ]]; then
+    exiftool -config "$XMP_CONFIG" -@ "$args_file" -common_args -q -overwrite_original
+fi
+rm "$args_file"
+
+echo "Converted $converted of ${#sources[@]} images into $output_dir"
+[[ $converted -gt 0 ]]

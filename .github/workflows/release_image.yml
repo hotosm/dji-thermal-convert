@@ -1,0 +1,16 @@
+name: 🚀 Release Image
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  container-img:
+    uses: hotosm/gh-workflows/.github/workflows/image_build.yml@4.0.1
+    with:
+      build_target: release
+      image_name: ghcr.io/hotosm/dji-thermal-convert
