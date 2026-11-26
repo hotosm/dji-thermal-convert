@@ -41,10 +41,10 @@ default.
 
 | Option | What to enter |
 |---|---|
-| `--ambient` | Air temperature during the flight (°C). |
+| `--ambient` | Air temperature during the flight (°C). This has the biggest effect on the Mavic 3T Advanced. A 1 °C change shifts the result by about 0.2 °C. The Mavic 3T ignores this setting. |
 | `--humidity` | Relative humidity during the flight (%). |
-| `--reflection` | Temperature of the surroundings reflected by the surface (°C). Start with the air temperature if you haven't measured it. On the Mavic 3T, this setting can make a big difference. |
-| `--distance` | Distance to the surface (m). For a straight-down photo, use the height above the surface you are mapping. The converter keeps the value within the camera's range, so 100 m becomes 25 m on a Mavic 3T. |
+| `--reflection` | Temperature of the surroundings reflected by the surface (°C). Start with the air temperature if you haven't measured it. On the Mavic 3T, a 1 °C change shifts the result by about 0.25 °C. The effect is smaller on the 3T Advanced. |
+| `--distance` | Distance to the surface (m). For a straight-down photo, use the height above the surface you are mapping. The converter keeps the value within the camera's range, so 100 m becomes 25 m on a Mavic 3T. A Mavic 3T Advanced accepts up to 300 m. |
 | `--emissivity` | How well the surface emits heat, on a scale from 0 to 1. For mixed urban surfaces, 0.95 is a common starting point. |
 
 If you need to check temperature accuracy, include targets on the ground and

@@ -91,7 +91,7 @@ flight time and weather, and label temperature maps as **surface temperature**.
 
 ## Bibliography
 
-Full texts are kept locally as `papers/<key>.txt` but are gitignored (licences
+Full texts are kept locally as `research/<key>.txt` but are gitignored (licences
 vary). Fetch the originals from the links below. Keys are
 `YYYY_firstauthor_short-title`.
 
@@ -131,7 +131,7 @@ vary). Fetch the originals from the links below. Keys are
 
 ### Code and tutorials
 
-- **VITALS**: NASA (2023–2026). VSWIR Imaging and Thermal Applications, Learning, and Science. https://github.com/nasa/VITALS (a trimmed local copy in `papers/VITALS/` is gitignored)
+- **VITALS**: NASA (2023–2026). VSWIR Imaging and Thermal Applications, Learning, and Science. https://github.com/nasa/VITALS (a trimmed local copy in `research/VITALS/` is gitignored)
 - **pyDMS**: Python implementation of the Data Mining Sharpener. https://github.com/radosuav/pyDMS
 
 ### Other papers (paywalled)
@@ -141,4 +141,4 @@ vary). Fetch the originals from the links below. Keys are
 - Essa, W., Verbeiren, B., van der Kwast, J., Van de Voorde, T., Batelaan, O. (2012). Evaluation of the DisTrad thermal sharpening methodology for urban areas. *Int. J. Applied Earth Observation and Geoinformation* 19, 163–172. https://doi.org/10.1016/j.jag.2012.05.010
 - Pu, R., Bonafoni, S. (2023). Thermal infrared remote sensing data downscaling investigations: An overview on current status and perspectives. *Remote Sensing Applications: Society and Environment* 29, 100921. https://doi.org/10.1016/j.rsase.2023.100921
 - Yoo, C., et al. (2020). Spatial Downscaling of MODIS Land Surface Temperature: Recent Research Trends, Challenges, and Future Directions. *Korean J. Remote Sensing*. https://koreascience.kr/article/JAKO202024758672080.page
-- SMU Ink, soss_research item 3048: https://ink.library.smu.edu.sg/soss_papers/3048/ (blocked by bot protection; title not confirmed)
+- SMU Ink, soss_research item 3048: https://ink.library.smu.edu.sg/soss_research/3048/ (blocked by bot protection; title not confirmed)
