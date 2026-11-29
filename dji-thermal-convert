@@ -90,7 +90,7 @@ convert_one() {
     width=$(sed -nE 's/^ *image +width : *([0-9]+)$/\1/p' <<<"$log")
     height=$(sed -nE 's/^ *image +height : *([0-9]+)$/\1/p' <<<"$log")
 
-    if ! raw2tiff -L -d float -c none -w "$width" -l "$height" "$raw" "$tif"; then
+    if ! raw2tiff -M -d float -c none -w "$width" -l "$height" "$raw" "$tif"; then
         echo "FAILED $src: could not write $tif" >&2
         rm -f "$raw" "$tif"
         return 1

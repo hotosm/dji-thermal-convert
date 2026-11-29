@@ -26,6 +26,8 @@ dji-thermal-convert "$dataset/M3T" "$work/m3t" >/dev/null
 first="$work/m3t/DJI_0001_R.tif"
 check "M3T converts every image" [ "$(tif_count "$work/m3t")" -eq "$(find "$dataset/M3T" -iname '*.jpg' | wc -l)" ]
 check "output is float32" [ "$(tag SampleFormat "$first")/$(tag BitsPerSample "$first")" = "Float/32" ]
+# raw2tiff defaults to reversed bits, which Pillow (and so ODM) cannot read.
+check "output uses normal bit order" [ "$(tag FillOrder "$first")" = "Normal" ]
 check "output is tagged LWIR" [ "$(exiftool -config xmp.config -s3 -XMP-Camera:BandName "$first")" = "LWIR" ]
 check "camera model is copied" [ "$(tag Model "$first")" = "$(tag Model "$dataset/M3T/DJI_0001_R.JPG")" ]
 check "no temporary files are left" [ -z "$(find "$work/m3t" -type f ! -name '*.tif')" ]
