@@ -56,6 +56,10 @@ Leave `--radiometric-calibration` off because the pixels are already in °C.
 Turn on `--texturing-skip-global-seam-leveling` to keep ODM from adjusting
 temperatures where photos meet.
 
+ODM stitches photos by matching the same features in overlapping photos.
+Buildings, trees and slopes give it plenty to match. An entirely flat,
+even area may not, and ODM can then fail with "0 partial reconstructions".
+
 ## Build and test
 
 ```bash
